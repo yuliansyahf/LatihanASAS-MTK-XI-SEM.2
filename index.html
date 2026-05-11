@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Latihan Soal Matematika | Interaktif + Topik Terpisah</title>
+    <!-- Tailwind CSS + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .quiz-option {
+            transition: all 0.2s ease;
+        }
+        .correct-badge {
+            background-color: #22c55e20;
+            border-left: 4px solid #22c55e;
+        }
+        .wrong-badge {
+            background-color: #ef444420;
+            border-left: 4px solid #ef4444;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        .radio-custom:checked+span {
+            background-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
+
+<div class="max-w-6xl mx-auto px-4 py-6 md:py-10">
+    <!-- header -->
+    <div class="text-center mb-8">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-800 to-cyan-700">📚 Latihan ASAS Matematika</h1>
+        <p class="text-gray-600 mt-2">Fungsi, Invers, Komposisi, SPLDV, Program Linear & Grafik</p>
+        <div class="w-24 h-1 bg-blue-500 mx-auto rounded-full mt-3"></div>
+    </div>
+
+    <!-- Topik Tabs -->
+    <div class="flex flex-wrap justify-center gap-2 mb-8 border-b border-gray-200 pb-2" id="topic-tabs"></div>
+
+    <!-- Area Soal + Navigasi -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 transition-all">
+        <div class="bg-gradient-to-r from-indigo-50 to-blue-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center flex-wrap gap-3">
+            <div class="flex items-center gap-3">
+                <span class="bg-blue-600 text-white text-sm font-bold px-3 py-1 rounded-full" id="topic-badge">Topik</span>
+                <span class="text-gray-700 font-medium"><i class="fas fa-question-circle text-blue-500 mr-1"></i> Soal <span id="soal-counter">1</span> / <span id="total-counter">0</span></span>
+            </div>
+            <div class="flex items-center gap-2 text-sm">
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full"><i class="fas fa-check-circle mr-1"></i> <span id="correct-count">0</span> benar</span>
+                <span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full"><i class="fas fa-flag-checkered mr-1"></i> skor: <span id="score-percent">0</span>%</span>
+            </div>
+        </div>
+
+        <div class="p-6 md:p-8" id="soal-body">
+            <div class="animate-pulse space-y-4">
+                <div class="h-6 bg-gray-200 rounded w-3/4"></div>
+                <div class="h-32 bg-gray-100 rounded"></div>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-between items-center">
+            <button id="prevBtn" class="px-5 py-2.5 bg-white border border-gray-300 rounded-xl text-gray-700 font-semibold hover:bg-gray-100 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><i class="fas fa-arrow-left"></i> Sebelumnya</button>
+            <div class="flex gap-3">
+                <button id="resetTopicBtn" class="px-4 py-2 bg-amber-100 text-amber-700 rounded-xl hover:bg-amber-200 transition text-sm font-medium"><i class="fas fa-undo-alt mr-1"></i> Reset Topik</button>
+            </div>
+            <button id="nextBtn" class="px-5 py-2.5 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition flex items-center gap-2">Selanjutnya <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+    <div class="text-center text-gray-400 text-xs mt-8">
+        <i class="fas fa-mobile-alt"></i> Pilih topik, jawab soal langsung dapat koreksi.
+    </div>
+</div>
+
+<script>
+    // ======================= DATABASE SOAL LENGKAP (lama + baru dari screenshot) =======================
+    const soalList = [
+        // ========= TOPIK 1 : FUNGSI & RELASI DASAR ==========
+        { id: 1, topic: "Fungsi & Relasi Dasar", text: "Manakah pernyataan yang BENAR tentang fungsi?", options: ["Anggota Kodomain dan Range adalah sama bagaimanapun fungsinya", "Semua fungsi punya setidaknya dua domain yang menjadi input fungsinya", "Satu domain boleh punya dua pasangan", "Semua relasi adalah fungsi dengan aturan khusus yang berbeda satu sama lain", "Setiap anggota domain harus punya satu pasangan"], correct: "E", explanation: "Definisi fungsi: setiap anggota domain tepat satu pasangan di kodomain." },
+        { id: 2, topic: "Fungsi & Relasi Dasar", text: "Kesimpulan yang PALING TEPAT tentang relasi dan fungsi adalah ...", options: ["Fungsi tidak memiliki domain", "Relasi dan fungsi tidak berhubungan", "Semua fungsi adalah relasi", "Range selalu sama dengan kodomain", "Semua relasi adalah fungsi"], correct: "C", explanation: "Fungsi adalah relasi khusus yang memenuhi syarat pemetaan." },
+        { id: 3, topic: "Fungsi & Relasi Dasar", text: "Relasi yang memiliki aturan bahwa setiap anggota domain memiliki tepat satu pasangan disebut ...", options: ["Range", "Fungsi", "Domain", "Relasi umum", "Kodomain"], correct: "B", explanation: "Fungsi adalah relasi yang memasangkan setiap anggota domain tepat satu ke kodomain." },
+        { id: 4, topic: "Fungsi & Relasi Dasar", text: "Diketahui relasi: 1 → 2, 1 → 3, 2 → 4. Relasi tersebut ...", options: ["Bukan fungsi karena hasilnya berbeda-beda", "Bukan fungsi karena pada pasangan kedua, output bukan kelipatan input", "Bukan fungsi karena ada domain ganda", "Fungsi", "Fungsi linear"], correct: "C", explanation: "Domain 1 memiliki dua pasangan (2 dan 3), melanggar aturan fungsi." },
+        { id: 5, topic: "Fungsi & Relasi Dasar", text: "Pernyataan yang SALAH tentang fungsi adalah ...", options: ["Setiap domain harus punya pasangan", "Satu domain boleh punya dua hasil", "Fungsi adalah relasi khusus", "Fungsi memiliki domain dan range", "Range merupakan bagian dari kodomain"], correct: "B", explanation: "Satu domain TIDAK boleh punya dua hasil (harus tepat satu)." },
+        { id: 6, topic: "Fungsi & Relasi Dasar", text: "Diagram panah yang merupakan fungsi dari P ke Q adalah (deskripsi): setiap anggota P mempunyai tepat satu pasangan di Q. Maka syarat fungsi adalah ...", options: ["Ada anggota Q yang tidak mempunyai pasangan dari P", "Setiap anggota Q mempunyai tepat satu pasangan di P", "Ada anggota P yang tidak mempunyai pasangan di Q", "Setiap anggota P mempunyai tepat satu pasangan di Q", "Ada anggota P yang mempunyai dua pasangan di Q"], correct: "D", explanation: "Fungsi: setiap elemen domain dipasangkan tepat satu di kodomain." },
+        { id: 7, topic: "Fungsi & Relasi Dasar", text: "Diketahui himpunan A = {2,3,4} dan B = {4,6,8,9}. Relasi 'kuadrat dari' dari A ke B menghasilkan pasangan berurutan ...", options: ["{(2,4), (3,6), (4,8)}", "{(2,4), (3,9)}", "{(2,4), (3,9), (4,8)}", "{(3,9), (4,16)}", "{(2,4), (3,9), (4,16)}"], correct: "B", explanation: "Kuadrat: 2²=4,3²=9,4²=16(16∉B) → (2,4),(3,9)." },
+        
+        // ========= TOPIK 2 : DOMAIN & RANGE ==========
+        { id: 8, topic: "Domain & Range", text: "Domain dan range dari f(x)=2x²-4x+3 adalah ...", options: ["Domain: ℝ, Range: ℝ", "Domain: x ≥ -1, Range: ℝ", "Domain: ℝ, Range: y > 1", "Domain: ℝ, Range: y ≥ 3", "Domain: ℝ, Range: y ≥ 1"], correct: "E", explanation: "f(x)=2(x-1)²+1, minimum=1, range y≥1." },
+        { id: 9, topic: "Domain & Range", text: "Domain dari fungsi f(x)=1/x adalah ...", options: ["Semua bilangan real kecuali 1", "Semua bilangan real", "Semua bilangan negatif", "Semua bilangan positif", "Semua bilangan real kecuali 0"], correct: "E", explanation: "Penyebut tidak boleh 0." },
+        { id: 10, topic: "Domain & Range", text: "Domain dan range dari f(x)=x²-6x+10 adalah ...", options: ["Domain: ℝ, Range: y ≥ 10", "Domain: ℝ, Range: y > 3", "Domain: x ≥ 3, Range: y ≥ 1", "Domain: ℝ, Range: ℝ", "Domain: ℝ, Range: y ≥ 1"], correct: "E", explanation: "f(x)=(x-3)²+1, nilai minimum 1 → range y≥1." },
+        { id: 11, topic: "Domain & Range", text: "Domain dan range dari f(x)=x²+2x+3 adalah ...", options: ["Domain: ℝ, Range: y ≥ 2", "Domain: ℝ, Range: y > 2", "Domain: ℝ, Range: y ≥ 3", "Domain: ℝ, Range: ℝ", "Domain: x ≥ -1, Range: ℝ"], correct: "A", explanation: "f(x)=(x+1)²+2 → minimum 2 → range y≥2." },
+        
+        // ========= TOPIK 3 : INVERS FUNGSI ==========
+        { id: 12, topic: "Invers Fungsi", text: "Invers dari f(x)=x+4 adalah ...", options: ["x-4", "1/(x+4)", "-x-4", "x+4", "4-x"], correct: "A", explanation: "y=x+4 → x=y-4 → f⁻¹(x)=x-4." },
+        { id: 13, topic: "Invers Fungsi", text: "Diketahui f(x) = (x+2)/(x-1). Invers dari fungsi tersebut adalah ...", options: ["(2x+1)/(x-1)", "(x+2)/(x-1)", "(x+1)/(x-2)", "(x-2)/(x+1)", "(x-1)/(x+2)"], correct: "B", explanation: "Fungsi self-inverse, f(f(x))=x." },
+        { id: 14, topic: "Invers Fungsi", text: "Invers dari f(x)=4x²-5 (x≥0) adalah ...", options: ["√((x-5)/4)", "√(4x+5)", "√((x+5)/4)", "±√((x+5)/4)", "(x+5)/4"], correct: "C", explanation: "x≥0, ambil akar positif: f⁻¹(x)=√((x+5)/4)." },
+        { id: 15, topic: "Invers Fungsi", text: "Invers dari f(x)=x²-6x+5 adalah ...", options: ["3 ± √(x-4)", "-3 ± √(x+4)", "3 ± √(x+5)", "3 ± √(x+4)", "±√(x+4)"], correct: "D", explanation: "Lengkap kuadrat: (x-3)²-4 → invers 3 ± √(x+4)." },
+        { id: 16, topic: "Invers Fungsi", text: "Invers dari f(x) = (2x+1)/(3x-5) adalah ...", options: ["(5x+1)/(3x+2)", "(-5x+1)/(3x+2)", "(5x+3)/(3x+2)", "(5x-1)/(3x-2)", "(5x+1)/(3x-2)"], correct: "E", explanation: "Tukar x&y → (5x+1)/(3x-2)." },
+        { id: 17, topic: "Invers Fungsi", text: "Invers dari f(x)=3x²+4 (tanpa batasan) adalah ...", options: ["√((x-4)/3)", "±√((x+4)/3)", "√(4x-3)", "±√((x-4)/3)", "(x+4)/3"], correct: "D", explanation: "Fungsi kuadrat, invers bukan fungsi (memerlukan ±)." },
+        { id: 18, topic: "Invers Fungsi", text: "Invers dari f(x)=x²+6x+4 adalah ...", options: ["3 ± √(x+4)", "-3 ± √(x+5)", "3 ± √(x-5)", "±√(x+5)", "3 ± √(x+5)"], correct: "B", explanation: "(x+3)²-5 → invers = -3 ± √(x+5)." },
+        { id: 19, topic: "Invers Fungsi", text: "Invers dari f(x)=2x+6 adalah ...", options: ["(x-6)/2", "x-3", "1/(2x+6)", "2x-6", "(x+6)/2"], correct: "A", explanation: "y=2x+6 → x=(y-6)/2." },
+        { id: 20, topic: "Invers Fungsi", text: "Invers dari f(x)=5x-7 adalah ...", options: ["(x-7)/5", "x+7", "(x+7)/5", "5x+7", "(x+7)/(-5)"], correct: "C", explanation: "y=5x-7 → x=(y+7)/5." },
+        { id: 21, topic: "Invers Fungsi", text: "Invers dari f(x)=2x²-5 adalah ...", options: ["±√((x-5)/2)", "√((x-5)/2)", "√(2x+5)", "±√((x+5)/2)", "(x-5)/2"], correct: "D", explanation: "y=2x²-5 → x²=(y+5)/2 → x=±√((y+5)/2)." },
+        { id: 22, topic: "Invers Fungsi", text: "Invers dari f(x)=x²-8x+2 adalah ...", options: ["4 ± √(x+12)", "±√(x+14)", "4 ± √(x+14)", "-4 ± √(x+14)", "4 ± √(x-14)"], correct: "C", explanation: "(x-4)²-14 → invers 4 ± √(x+14)." },
+        { id: 23, topic: "Invers Fungsi", text: "Invers dari f(x)=(2x-1)/(x-5) adalah ...", options: ["(5x+3)/(x+2)", "(5x-1)/(x-2)", "(-5x+1)/(x+2)", "(5x+1)/(x-2)", "(5x+1)/(x+2)"], correct: "B", explanation: "Tukar x,y: (5x-1)/(x-2)." },
+        { id: 24, topic: "Invers Fungsi", text: "Invers dari f(x)=2x²+5 adalah ...", options: ["√(2x-5)", "(x+5)/2", "±√((x+5)/2)", "√((x+5)/2)", "±√((x-5)/2)"], correct: "E", explanation: "y=2x²+5 → x²=(y-5)/2 → x=±√((y-5)/2)." },
+        { id: 25, topic: "Invers Fungsi", text: "Invers dari f(x)=x²-10x+21 adalah ...", options: ["-5 ± √(x+4)", "5 ± √(x-4)", "5 ± √(x+4)", "±√(x+4)", "5 ± √(x+21)"], correct: "C", explanation: "(x-5)²-4 → invers 5 ± √(x+4)." },
+
+        // ========= TOPIK 4 : KOMPOSISI FUNGSI ==========
+        { id: 26, topic: "Komposisi Fungsi", text: "Diketahui f(x)=3x-1 dan g(x)=x²-3, maka (f∘g)(2) adalah ...", options: ["-5", "7", "2", "1", "-3"], correct: "C", explanation: "g(2)=1, f(1)=2." },
+        { id: 27, topic: "Komposisi Fungsi", text: "Diketahui f(x)=3x-2 dan g(x)=x²+1, maka (f∘g)(2) adalah ...", options: ["17", "19", "21", "15", "13"], correct: "E", explanation: "g(2)=5, f(5)=13." },
+        { id: 28, topic: "Komposisi Fungsi", text: "Diketahui f(x)=x+4 dan g(x)=2x²-1, maka (f∘g)(3) adalah ...", options: ["13", "15", "17", "19", "21"], correct: "E", explanation: "g(3)=17, f(17)=21." },
+        { id: 29, topic: "Komposisi Fungsi", text: "Jika f(x)=3x-1 dan (f∘g)(x)=6x²-10, maka g(x) adalah ...", options: ["2x²-4", "2x²-3", "2x²-10/3", "2x²-13/3", "6x²-3"], correct: "B", explanation: "3g-1=6x²-10 → g=2x²-3." },
+        { id: 30, topic: "Komposisi Fungsi", text: "Jika g(x)=2x²-3 dan (f∘g)(x)=6x²-10, maka f(x) adalah ...", options: ["6x²-3", "2x²-4", "3x-1", "2x²-10/3", "2x²-13/3"], correct: "C", explanation: "Misal u=2x²-3, maka x²=(u+3)/2, substitusi: 6*(u+3)/2-10=3u-1 → f(u)=3u-1." },
+        { id: 31, topic: "Komposisi Fungsi", text: "Diketahui f(x)=2x+1 dan g(x)=x²+3, maka (f∘g)(2) adalah ...", options: ["17", "21", "15", "13", "19"], correct: "C", explanation: "g(2)=7, f(7)=15." },
+        { id: 32, topic: "Komposisi Fungsi", text: "Jika g(x)=x-1 dan (f∘g)(x)=2x+5, maka f(x) adalah ...", options: ["3x+1", "2x-3", "2x+7", "x+4", "2x+3"], correct: "C", explanation: "f(x-1)=2x+5 → misal u=x-1, x=u+1 → f(u)=2(u+1)+5=2u+7 → f(x)=2x+7." },
+        { id: 33, topic: "Komposisi Fungsi", text: "Jika g(x)=x+2 dan (f∘g)(x)=3x+7, maka f(x) adalah ...", options: ["2x+3", "3x+1", "x+5", "3x+2", "3x-1"], correct: "B", explanation: "f(x+2)=3x+7 → f(u)=3(u-2)+7=3u+1 → f(x)=3x+1." },
+        { id: 34, topic: "Komposisi Fungsi", text: "Diketahui f(x)=3x-1 dan g(x)=x²-3, maka (f∘g)(1) adalah ...", options: ["1", "-7", "-5", "-3", "3"], correct: "B", explanation: "g(1)=-2, f(-2)=-7." },
+
+        // ========= TOPIK 5 : SPLDV & APLIKASI (usia, harga) ==========
+        { id: 35, topic: "SPLDV & Aplikasi", text: "Seorang pekerja membeli 10 kuas A + 4 cat B = Rp510.000. Keesokan 13 kuas A + 4 cat B = Rp591.000. Harga 2 kuas A + 2 cat B?", options: ["111.000", "141.000", "131.000", "121.000", "174.000"], correct: "E", explanation: "Selesaikan: a=27.000, b=60.000 → 2a+2b=174.000." },
+        { id: 36, topic: "SPLDV & Aplikasi", text: "Jumlah usia Hana & Hani 3 tahun lalu = 64. Sekarang Hana 10 tahun lebih dari Hani. Perbandingan usia 5 tahun mendatang?", options: ["7:5", "6:5", "4:3", "9:7", "5:3"], correct: "D", explanation: "Sekarang H+I=70, H=I+10 → I=30, H=40 → 5th lagi 45:35=9:7." },
+        { id: 37, topic: "SPLDV & Aplikasi", text: "Paket A: 2 Burger + 3 Minuman = 75rb, Paket B: 3 Burger + 2 Minuman = 80rb. Pembelian m burger & n minuman bayar 62rb. m,n?", options: ["m=2,n=1", "m=3,n=1", "m=2,n=2", "m=1,n=2", "m=1,n=3"], correct: "C", explanation: "burger=18rb, minuman=13rb → 2*18+2*13=62 → m=2,n=2." },
+        { id: 38, topic: "SPLDV & Aplikasi", text: "Seorang siswa membeli 4 buku tulis P dan 3 pensil Q = Rp57.000. 6 buku P dan 5 pensil Q = Rp93.000. Harga 2 buku P + 1 pensil Q?", options: ["25.000", "15.000", "21.000", "27.000", "17.000"], correct: "C", explanation: "Selesaikan: 4p+3q=57, 6p+5q=93 → p=3, q=15 → 2p+q=21rb." },
+        { id: 39, topic: "SPLDV & Aplikasi", text: "Jumlah usia Budi dan Bayu 3 tahun lalu = 44. Sekarang Budi 4 tahun lebih tua. Perbandingan usia 7 tahun mendatang?", options: ["5:7", "15:17", "17:15", "7:3", "7:5"], correct: "C", explanation: "B+Y=50, B=Y+4 → Y=23,B=27. 7th lagi 34:30=17:15." },
+        { id: 40, topic: "SPLDV & Aplikasi", text: "Pedagang: 6 pensil A + 4 buku B =320k, 5 pensil A + 3 buku B =255k. Harga 2 pensil A + 1 buku B?", options: ["90.000", "70.000", "95.000", "85.000", "80.000"], correct: "C", explanation: "6a+4b=320,5a+3b=255 → a=30,b=35 → 2a+b=95rb." },
+        { id: 41, topic: "SPLDV & Aplikasi", text: "Jumlah usia Dina dan Dini 5 tahun lalu = 50. Sekarang Dina 6 tahun lebih tua. Perbandingan usia 5 tahun mendatang?", options: ["9:6", "19:16", "9:5", "6:9", "16:19"], correct: "B", explanation: "D+I=60, D=I+6 → I=27,D=33. 5 tahun lagi 38:32=19:16." },
+        { id: 42, topic: "SPLDV & Aplikasi", text: "Paket A: 1 roti bakar + 2 jus =32k, Paket B: 3 roti bakar +1 jus =51k. Nina beli m roti n jus total 47k. (dengan pembulatan terdekat)", options: ["m=1,n=2", "m=2,n=1", "m=2,n=2", "m=3,n=2", "m=2,n=3"], correct: "C", explanation: "Harga roti=14k, jus=9k → 14*2+9*2=46k (mendekati 47k) → m=2,n=2." },
+
+        // ========= TOPIK 6 : PROGRAM LINEAR & GRAFIK ==========
+        { id: 43, topic: "Program Linear & Grafik", text: "Penjahit: Gaun A (1 katun,3 satin), B (2 katun,1 satin). Persediaan katun 12m, satin 10m. Model matematika?", options: ["3x+y ≤10; x+2y ≤12; x,y≥0", "3x+y ≤12; x+2y ≥10; x,y≥0", "3x+y ≥12; x+2y ≥10", "3x+y ≤12; x+2y ≤10; x,y≥0", "3x+y=12;x+2y=10"], correct: "A", explanation: "satin: 3x+y ≤10, katun: x+2y ≤12." },
+        { id: 44, topic: "Program Linear & Grafik", text: "Daerah Himpunan Penyelesaian dari 5x+4y ≤20 adalah ... (deskripsi garis)", options: ["Daerah di bawah garis (termasuk) kuadran I", "Daerah di atas garis", "Hanya titik (0,0)", "x≥0, y≥0 dan di atas garis", "Seluruh bidang"], correct: "A", explanation: "Uji (0,0) memenuhi → daerah bawah garis." },
+        { id: 45, topic: "Program Linear & Grafik", text: "Sistem pertidaksamaan: 5x+6y ≤30 ; -2x+y ≤0 ; y ≤2. Daerah penyelesaian ditunjukkan daerah ...", options: ["V", "IV", "III", "II", "I"], correct: "B", explanation: "Irisan ketiga daerah menghasilkan daerah IV pada grafik." },
+        { id: 46, topic: "Program Linear & Grafik", text: "Sistem pertidaksamaan 5x+6y ≥30 ; -2x+y ≤0 ; y ≥2. Daerah penyelesaian?", options: ["I", "II", "V", "IV", "III"], correct: "C", explanation: "Dengan tanda ≥ dan y≥2, daerah yang memenuhi adalah daerah V." },
+        { id: 47, topic: "Program Linear & Grafik", text: "Penjahit versi lain: Gaun A (3 katun,1 satin), B (1 katun,2 satin). Katun 12, satin 10. Model?", options: ["3x+y ≤12; x+2y ≤10; x,y≥0", "3x+y ≤10; x+2y ≤12", "3x+y ≥12; x+2y ≥10", "3x+y ≤12; x+2y ≥10", "3x+y=12; x+2y=10"], correct: "A", explanation: "Katun: 3x+y ≤12, satin: x+2y ≤10." },
+        { id: 48, topic: "Program Linear & Grafik", text: "Kue A (3 telur,2 gula), Kue B (2 telur,4 gula). Telur 18, gula 20. Model x=kue A, y=kue B", options: ["3x+2y≤18; x+2y≤10", "2x+3y≤8; x+2y≤10", "3x+2y≤18; 2x+y≤10", "2x+3y≤18; x+2y≤10", "2x+3y≤18; 2x+y≤10"], correct: "D", explanation: "Telur: 3x+2y≤18, Gula: 2x+4y≤20 (sederhana x+2y≤10)." }
+    ];
+
+    // state aplikasi
+    let currentTopic = "Fungsi & Relasi Dasar";
+    let currentIndex = 0;
+    let userAnswers = {};
+
+    const topics = [...new Map(soalList.map(s => [s.topic, s.topic])).values()];
+    const getSoalByTopic = (topic) => soalList.filter(s => s.topic === topic);
+    let currentQuestions = getSoalByTopic(currentTopic);
+
+    function renderTabs() {
+        const tabsContainer = document.getElementById('topic-tabs');
+        tabsContainer.innerHTML = '';
+        topics.forEach(topic => {
+            const btn = document.createElement('button');
+            btn.className = `px-4 py-2 rounded-full font-medium transition-all text-sm ${currentTopic === topic ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`;
+            btn.innerText = topic;
+            btn.addEventListener('click', () => {
+                currentTopic = topic;
+                currentQuestions = getSoalByTopic(currentTopic);
+                currentIndex = 0;
+                renderCurrentSoal();
+                renderTabs();
+                updateScoreTopic();
+            });
+            tabsContainer.appendChild(btn);
+        });
+    }
+
+    function renderCurrentSoal() {
+        if (!currentQuestions.length) {
+            document.getElementById('soal-body').innerHTML = '<div class="text-center p-8 text-gray-500">Tidak ada soal untuk topik ini.</div>';
+            document.getElementById('soal-counter').innerText = '0';
+            document.getElementById('total-counter').innerText = '0';
+            return;
+        }
+        const soal = currentQuestions[currentIndex];
+        document.getElementById('soal-counter').innerText = currentIndex+1;
+        document.getElementById('total-counter').innerText = currentQuestions.length;
+        document.getElementById('topic-badge').innerText = soal.topic;
+        
+        const saved = userAnswers[soal.id] || null;
+        let html = `<div class="mb-6"><h3 class="text-xl font-bold text-gray-800">${soal.text}</h3></div>
+        <div class="space-y-3" id="options-container">`;
+        soal.options.forEach((opt, idx) => {
+            const letter = String.fromCharCode(65+idx);
+            const isChecked = (saved === letter);
+            html += `<div class="quiz-option border border-gray-200 rounded-xl p-3 flex items-center gap-3 hover:bg-gray-50 transition cursor-pointer" data-letter="${letter}">
+                        <input type="radio" name="soalOption" id="opt_${letter}" value="${letter}" class="w-4 h-4 text-blue-600" ${isChecked ? 'checked' : ''}>
+                        <label for="opt_${letter}" class="flex-1 cursor-pointer font-medium text-gray-700"><span class="font-bold mr-2">${letter}.</span> ${opt}</label>
+                    </div>`;
+        });
+        html += `</div><div id="feedback-area" class="mt-6 p-4 rounded-xl ${saved ? (saved === soal.correct ? 'bg-green-50 border-l-4 border-green-500' : 'bg-red-50 border-l-4 border-red-500') : 'bg-gray-50'}" >
+                ${saved ? (saved === soal.correct ? `<i class="fas fa-check-circle text-green-600 mr-2"></i> ✅ Benar! ${soal.explanation}` : `<i class="fas fa-times-circle text-red-600 mr-2"></i> ❌ Salah. Jawaban benar: ${soal.correct}. ${soal.explanation}`) : '<i class="fas fa-lightbulb text-gray-500 mr-2"></i> Pilih opsi untuk melihat pembahasan.'}
+            </div>`;
+        document.getElementById('soal-body').innerHTML = html;
+        
+        document.querySelectorAll('input[name="soalOption"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const selectedLetter = e.target.value;
+                userAnswers[soal.id] = selectedLetter;
+                renderCurrentSoal();
+                updateScoreTopic();
+            });
+        });
+        document.getElementById('prevBtn').disabled = (currentIndex === 0);
+        document.getElementById('nextBtn').disabled = (currentIndex === currentQuestions.length-1);
+    }
+    
+    function updateScoreTopic() {
+        if (!currentQuestions.length) return;
+        let correct = 0;
+        currentQuestions.forEach(q => {
+            if (userAnswers[q.id] && userAnswers[q.id] === q.correct) correct++;
+        });
+        document.getElementById('correct-count').innerText = correct;
+        const percent = Math.round((correct / currentQuestions.length) * 100);
+        document.getElementById('score-percent').innerText = percent;
+    }
+    
+    function resetTopic() {
+        currentQuestions.forEach(q => delete userAnswers[q.id]);
+        renderCurrentSoal();
+        updateScoreTopic();
+    }
+    
+    function nextSoal() { if (currentIndex < currentQuestions.length-1) { currentIndex++; renderCurrentSoal(); } }
+    function prevSoal() { if (currentIndex > 0) { currentIndex--; renderCurrentSoal(); } }
+    
+    document.getElementById('prevBtn').addEventListener('click', prevSoal);
+    document.getElementById('nextBtn').addEventListener('click', nextSoal);
+    document.getElementById('resetTopicBtn').addEventListener('click', resetTopic);
+    
+    renderTabs();
+    renderCurrentSoal();
+    updateScoreTopic();
+</script>
+</body>
+</html>
